@@ -61,12 +61,16 @@ ACF 不是跨平台 scheduler、不會自動喚醒代理，也不是 GitHub 權�
 git clone https://github.com/hoWAreU/AI-Collaboration-Framework.git acf
 cd acf
 git fetch --tags
-# 發布後使用標籤；發布前請改用已審核的完整 commit SHA
-git checkout --detach v1.1.0
-git rev-parse HEAD
+# 輸入人類已核准、已審核的完整 40 字元 commit SHA
+read -r -p "Approved framework commit SHA: " ACF_COMMIT
+if [[ "$ACF_COMMIT" =~ ^[0-9a-f]{40}$ && "$ACF_COMMIT" != 0000000000000000000000000000000000000000 ]]; then
+  git checkout --detach "$ACF_COMMIT" && git rev-parse HEAD
+else
+  echo "Invalid SHA; stop and obtain the approved commit."
+fi
 ```
 
-將最後輸出的 40 字元 SHA 寫入專案 `collab/config.json` 的 framework_commit。不要用浮動 main 或全零佔位符。若回滾 v1.0.0，舊格式必須使用對應驗證器。尚未建立的 tag 不可假定存在。
+僅在 checkout 成功且輸出的 HEAD 與核准 SHA 一致時，將該 40 字元 SHA 寫入專案 `collab/config.json` 的 framework_commit。不要用浮動 main 或全零佔位符。若回滾 v1.0.0，舊格式必須使用對應驗證器。尚未建立的 tag 不可假定存在。發布後才可選用 tag：先執行 `git rev-parse --verify 'refs/tags/v1.1.0^{commit}'`，確認存在並與人類核准的發布 SHA 一致，再執行 `git checkout --detach v1.1.0`。發布前使用上方 SHA 方式即可。
 
 1. 合併 [專案範本](templates/project/) 至自己的專案（不要覆寫現有契約）。
 2. 填寫 SPEC、config 及角色帳號，另行核准真實任務。

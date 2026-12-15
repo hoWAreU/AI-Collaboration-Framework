@@ -153,4 +153,115 @@ class TestValidation(unittest.TestCase):
         (self.root/"collab/runs/second.json").write_text(json.dumps(r))
         with self.assertRaisesRegex(Invalid,"overlapping policy versions"):validate_project(self.root,ASOF)
 
+    # FIX-1: exercise each previously uncovered rejection in the project CLI model.
+    def test_duplicate_acceptance_id(self):
+        self.reject(TASK,lambda x:x["acceptance"].append({**x["acceptance"][0],"description":"Different text, same ID"}),"duplicate acceptance id")
+    def test_orphan_review(self):
+        r=read(self.root/REV);r["revision"]=2
+        (self.root/"reviews/demo-001-2.json").write_text(json.dumps(r),encoding="utf-8")
+        with self.assertRaisesRegex(Invalid,"orphan review"):validate_project(self.root,ASOF)
+    def test_duplicate_task_record(self):
+        shutil.copyfile(self.root/TASK,self.root/"collab/tasks/duplicate.json")
+        with self.assertRaisesRegex(Invalid,"duplicate record"):validate_project(self.root,ASOF)
+    def test_duplicate_run_record(self):
+        self.active_run();shutil.copyfile(self.root/RUN,self.root/"collab/runs/duplicate.json")
+        with self.assertRaisesRegex(Invalid,"duplicate record"):validate_project(self.root,ASOF)
+    def test_wrong_next_actor(self):
+        self.reject(TASK,lambda x:x.update(next_actor="reviewer"),"wrong next_actor")
+    def test_review_before_handoff(self):
+        self.reject(REV,lambda x:x.update(created_at="2026-01-01T00:02:00Z"),"review before handoff")
+    def test_duplicate_source_url(self):
+        self.active_run()
+        def duplicate(x):
+            source={"url":"https://example.org/same","retrieved_at":x["started_at"],"claim":"first","published_at":None,"event_at":None,"source_timezone":"unknown"}
+            x["sources"]=[source,{**source,"claim":"second"}]
+        self.reject(RUN,duplicate,"duplicate source URL")
+    def test_unknown_policy_task(self):
+        self.reject(POL,lambda x:x.update(allowed_tasks=["unknown"]),"unknown allowed task")
+    def test_late_policy_approval(self):
+        self.active_run()
+        self.reject(POL,lambda x:x["approval"].update(at="2026-01-01T00:01:00Z"),"late policy approval")
+
+    # FIX-3: two valid nonoverlapping runs, each under its own version cap.
+    def two_policy_versions(self, **caps):
+        self.active_run()
+        self.edit(POL,lambda p:p.update(**caps))
+        p=read(self.root/POL);p["policy_version"]=2
+        (self.root/"collab/policies/demo-policy-2.json").write_text(json.dumps(p),encoding="utf-8")
+        r=read(self.root/RUN)
+        r.update(run_id="second",policy_version=2,idempotency_key="second",
+                 scheduled_at="2026-01-01T00:13:00Z",started_at="2026-01-01T00:13:00Z",
+                 finished_at="2026-01-01T00:14:00Z")
+        (self.root/"collab/runs/second.json").write_text(json.dumps(r),encoding="utf-8")
+    def test_cross_version_run_count_quota(self):
+        self.two_policy_versions(max_runs=1)
+        with self.assertRaisesRegex(Invalid,"cumulative run count quota"):validate_project(self.root,ASOF)
+    def test_cross_version_cost_quota(self):
+        self.two_policy_versions(max_total_cost_microunits=10)
+        for path in (RUN,"collab/runs/second.json"):
+            self.edit(path,lambda r:r.update(cost_microunits=6))
+        with self.assertRaisesRegex(Invalid,"cumulative cost quota"):validate_project(self.root,ASOF)
+    def test_cross_version_token_quota(self):
+        self.two_policy_versions(max_total_tokens=10)
+        for path in (RUN,"collab/runs/second.json"):
+            self.edit(path,lambda r:r.update(tokens=6))
+        with self.assertRaisesRegex(Invalid,"cumulative token quota"):validate_project(self.root,ASOF)
+    def test_cross_version_within_total_caps(self):
+        self.two_policy_versions(max_runs=2,max_total_cost_microunits=12,max_total_tokens=12)
+        for path in (RUN,"collab/runs/second.json"):
+            self.edit(path,lambda r:r.update(cost_microunits=6,tokens=6))
+        validate_project(self.root,ASOF)
+    def test_new_version_lower_cap_without_run(self):
+        self.two_policy_versions(max_runs=2)
+        self.edit("collab/policies/demo-policy-2.json",lambda p:p.update(max_runs=1))
+        (self.root/"collab/runs/second.json").unlink()
+        # Exactly one historical run is still allowed; a lower cost cap is not.
+        self.edit(POL,lambda p:p.update(max_total_cost_microunits=1))
+        self.edit(RUN,lambda r:r.update(cost_microunits=1))
+        with self.assertRaisesRegex(Invalid,"cumulative cost quota"):validate_project(self.root,ASOF)
+    def test_disabled_version_preserves_history(self):
+        self.two_policy_versions(max_runs=2)
+        self.edit("collab/policies/demo-policy-2.json",lambda p:p.update(enabled=False,approval=None,max_total_cost_microunits=0))
+        (self.root/"collab/runs/second.json").unlink()
+        self.edit(POL,lambda p:p.update(max_total_cost_microunits=1))
+        self.edit(RUN,lambda r:r.update(cost_microunits=1))
+        self.edit(CONFIG,lambda c:c.update(autonomy_enabled=False))
+        validate_project(self.root,ASOF)
+
+    # FIX-4: a review-level blocked decision must be recorded in history.
+    def blocked_review_fixture(self):
+        def mutate(t):
+            h=t["history"]
+            t.update(status="blocked",blocked_reason="Fictional blocker",resume_to="in_review",release_sha=None,next_actor="human")
+            t["history"]=h[:5]+[{**h[5],"to":"blocked"}]
+        self.edit(TASK,mutate)
+        self.edit(REV,lambda r:r.update(decision="blocked"))
+        self.edit(FEED,lambda f:f.update(disposition="blocked"))
+    def test_blocked_review_valid(self):
+        self.blocked_review_fixture();validate_project(self.root,ASOF)
+    def test_blocked_review_missing_history(self):
+        self.blocked_review_fixture()
+        def mutate(t):
+            t.update(status="in_review",blocked_reason=None,resume_to=None,next_actor="reviewer")
+            t["history"].pop()
+        self.reject(TASK,mutate,"blocked review history mismatch")
+    def test_blocked_review_wrong_actor(self):
+        self.blocked_review_fixture()
+        self.reject(TASK,lambda t:t["history"][-1].update(actor=t["approval"]["by"]),"blocked review history mismatch")
+    def test_blocked_review_wrong_sha(self):
+        self.blocked_review_fixture()
+        self.reject(TASK,lambda t:t["history"][-1].update(sha="9"*40),"blocked review history mismatch")
+    def test_blocked_review_after_transition(self):
+        self.blocked_review_fixture()
+        self.reject(REV,lambda r:r.update(created_at="2026-01-01T00:06:00Z"),"blocked review history mismatch")
+
+    # FIX-5: decision feedback is reviewer/human only; notes are not approvals.
+    def test_feedback_wrong_actor(self):
+        self.reject(FEED,lambda f:f.update(actor=read(self.root/HAND)["actor"]),"invalid feedback decision actor")
+    def test_feedback_before_handoff(self):
+        self.reject(FEED,lambda f:f.update(created_at="2026-01-01T00:02:00Z"),"feedback before handoff")
+    def test_feedback_implementer_note(self):
+        self.edit(FEED,lambda f:f.update(disposition="note",actor=read(self.root/HAND)["actor"]))
+        validate_project(self.root,ASOF)
+
 if __name__=="__main__":unittest.main()

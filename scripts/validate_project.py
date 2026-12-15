@@ -198,6 +198,7 @@ def validate_project(project, as_of=None):
         require(len(submitted_events)==len(hs), "submission history/revision count mismatch")
         # Every revision must have a matching history submission, not only the latest.
         revision = 0
+        blocked_reviews = set()
         for event in task["history"]:
             if event["from"] == "blocked":
                 continue  # resume is not a second submission or review decision
@@ -210,6 +211,18 @@ def validate_project(project, as_of=None):
                 r=reviews.get((tid,revision))
                 require(r is not None and r["decision"]==event["to"] and r["result_sha"]==event["sha"] and same_actor(r["reviewer"],event["actor"]), "review history mismatch")
                 require(when(r["created_at"]) <= when(event["at"]), "review after decision")
+            elif event["to"]=="blocked" and event["from"]=="in_review":
+                r=reviews.get((tid,revision))
+                if (r is not None and r["decision"]=="blocked"
+                        and event["actor"]["role"]=="reviewer"
+                        and same_actor(event["actor"],r["reviewer"])
+                        and event["sha"]==r["result_sha"]
+                        and when(r["created_at"]) <= when(event["at"])):
+                    blocked_reviews.add(revision)
+        for h in hs:
+            r=reviews.get((tid,h["revision"]))
+            if r is not None and r["decision"]=="blocked":
+                require(h["revision"] in blocked_reviews, "blocked review history mismatch")
         if task["status"] in ("submitted","in_review","changes_requested","accepted","released"):
             require(bool(hs), "missing handoff")
             latest = hs[-1]
@@ -226,6 +239,9 @@ def validate_project(project, as_of=None):
     for f in feedback.values():
         h = handoffs.get((f["task_id"],f["revision"]))
         require(h is not None and f["result_sha"]==h["result_sha"], "orphan/mismatched feedback")
+        require(when(f["created_at"]) >= when(h["created_at"]), "feedback before handoff")
+        if f["disposition"] != "note":
+            require(f["actor"]["role"] in ("human","reviewer"), "invalid feedback decision actor")
     latest_policies = {}
     for (pid,version),p in policies.items():
         require(when(p["starts_at"]) < when(p["ends_at"]), "policy period")
@@ -268,6 +284,17 @@ def validate_project(project, as_of=None):
         require(sum(r["tokens"] for r in rs)<=p["max_total_tokens"], "token quota")
         rs.sort(key=lambda r:when(r["started_at"]))
         require(all(when(a["finished_at"])<=when(b["started_at"]) for a,b in zip(rs,rs[1:])), "overlapping runs")
+    # Total caps are cumulative within policy_id, never reset by a new version.
+    # Check each enabled version against all runs on that version and earlier
+    # versions, including versions that currently have no runs of their own.
+    # Disabled versions are stop records, not new budget authorizations.
+    for (pid,version), p in policies.items():
+        if not p["enabled"]:
+            continue
+        prior=[r for r in policy_groups[pid] if r["policy_version"]<=version]
+        require(len(prior)<=p["max_runs"], "cumulative run count quota")
+        require(sum(r["cost_microunits"] for r in prior)<=p["max_total_cost_microunits"], "cumulative cost quota")
+        require(sum(r["tokens"] for r in prior)<=p["max_total_tokens"], "cumulative token quota")
     for rs in policy_groups.values():
         rs.sort(key=lambda r:when(r["started_at"]))
         require(all(when(a["finished_at"])<=when(b["started_at"]) for a,b in zip(rs,rs[1:])), "overlapping policy versions")

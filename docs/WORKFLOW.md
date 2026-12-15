@@ -15,7 +15,7 @@ Human → Architect → Implementer → Independent Reviewer → Human。Special
 | released / cancelled | terminal |
 
 - 第一筆 history：from=null、to=proposed；其後 from 等於上一筆 to，時間 UTC 單調不減，記 actor、理由及相關 SHA。
-- 人類核准、取消（包括 accepted）、發布；實作者開工和提交；審核者審查與接受／退回。blocked 可由任務參與者提出，記 blocked_reason 和進入 blocked 前的 resume_to；只有人類能恢復或取消。
+- 人類核准、取消（包括 accepted）、發布；實作者開工和提交；審核者審查與接受／退回。blocked 可由任務參與者提出，記 blocked_reason 和進入 blocked 前的 resume_to；只有人類能恢復或取消。若有 review.decision=blocked，須對應同 revision 的 in_review → blocked 事件（同 reviewer、result SHA，事件時間不早於 review）；一般操作性 blocked 不要求 review。
 - next_actor：proposed/blocked/accepted → human；approved/in_progress/changes_requested → owner.role；submitted/in_review → reviewer；released/cancelled → null。
 - approval 包含 by、at、reference；核准者角色 human。比對真正授權與 GitHub 身分，不把 JSON 當認證。
 - spec_ref.path、spec_ref.sha 指向固定規格；branch、pr 在提交時必填，提交記錄 result SHA，發布記 release_sha。
