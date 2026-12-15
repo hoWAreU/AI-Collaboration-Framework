@@ -1,8 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hoWAreU/AI-Collaboration-Framework/schemas/2.0.0/task.schema.json",
   "title": "ACF task",
   "type": "object",
   "required": [
+    "schema_version",
     "task_id",
     "title",
     "owner",
@@ -10,9 +12,21 @@
     "base_sha",
     "allowed_paths",
     "acceptance",
-    "approval_ref"
+    "approval",
+    "history",
+    "blocked_reason",
+    "resume_to",
+    "spec_ref",
+    "branch",
+    "pr",
+    "next_actor",
+    "release_sha",
+    "risk"
   ],
   "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
     "task_id": {
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
@@ -22,14 +36,33 @@
       "minLength": 1
     },
     "owner": {
-      "enum": [
-        "human",
-        "architect",
-        "implementer",
-        "reviewer",
-        "specialist",
-        "researcher"
-      ]
+      "type": "object",
+      "required": [
+        "role",
+        "agent",
+        "platform_account"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "human",
+            "architect",
+            "implementer",
+            "reviewer",
+            "specialist",
+            "researcher"
+          ]
+        },
+        "agent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform_account": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
     },
     "status": {
       "enum": [
@@ -47,7 +80,10 @@
     },
     "base_sha": {
       "type": "string",
-      "pattern": "^[a-f0-9]{40}$"
+      "pattern": "^[a-f0-9]{40}$",
+      "not": {
+        "const": "0000000000000000000000000000000000000000"
+      }
     },
     "allowed_paths": {
       "type": "array",
@@ -60,7 +96,6 @@
     },
     "acceptance": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "type": "object",
         "required": [
@@ -82,17 +117,408 @@
           }
         },
         "additionalProperties": false
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "approval": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "by",
+            "at",
+            "reference"
+          ],
+          "properties": {
+            "by": {
+              "type": "object",
+              "required": [
+                "role",
+                "agent",
+                "platform_account"
+              ],
+              "properties": {
+                "role": {
+                  "const": "human"
+                },
+                "agent": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "platform_account": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(Z|\\+00:00)$"
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "actor",
+          "at",
+          "reason",
+          "sha"
+        ],
+        "properties": {
+          "from": {
+            "anyOf": [
+              {
+                "enum": [
+                  "proposed",
+                  "approved",
+                  "in_progress",
+                  "submitted",
+                  "in_review",
+                  "changes_requested",
+                  "accepted",
+                  "released",
+                  "blocked",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "enum": [
+              "proposed",
+              "approved",
+              "in_progress",
+              "submitted",
+              "in_review",
+              "changes_requested",
+              "accepted",
+              "released",
+              "blocked",
+              "cancelled"
+            ]
+          },
+          "actor": {
+            "type": "object",
+            "required": [
+              "role",
+              "agent",
+              "platform_account"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "human",
+                  "architect",
+                  "implementer",
+                  "reviewer",
+                  "specialist",
+                  "researcher"
+                ]
+              },
+              "agent": {
+                "type": "string",
+                "minLength": 1
+              },
+              "platform_account": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "(Z|\\+00:00)$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$",
+            "not": {
+              "const": "0000000000000000000000000000000000000000"
+            }
+          }
+        },
+        "additionalProperties": false
       }
     },
-    "approval_ref": {
-      "type": [
-        "string",
-        "null"
+    "blocked_reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resume_to": {
+      "anyOf": [
+        {
+          "enum": [
+            "proposed",
+            "approved",
+            "in_progress",
+            "submitted",
+            "in_review",
+            "changes_requested",
+            "accepted",
+            "released",
+            "blocked",
+            "cancelled"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "spec_ref": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$",
+          "not": {
+            "const": "0000000000000000000000000000000000000000"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "branch": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pr": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uri"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "next_actor": {
+      "anyOf": [
+        {
+          "enum": [
+            "human",
+            "architect",
+            "implementer",
+            "reviewer",
+            "specialist",
+            "researcher"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "release_sha": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$",
+          "not": {
+            "const": "0000000000000000000000000000000000000000"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "risk": {
+      "enum": [
+        "normal",
+        "high"
       ]
     },
     "notes": {
       "type": "string"
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "approved",
+              "in_progress",
+              "submitted",
+              "in_review",
+              "changes_requested",
+              "accepted",
+              "released"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approval": {
+            "type": "object",
+            "required": [
+              "by",
+              "at",
+              "reference"
+            ],
+            "properties": {
+              "by": {
+                "type": "object",
+                "required": [
+                  "role",
+                  "agent",
+                  "platform_account"
+                ],
+                "properties": {
+                  "role": {
+                    "const": "human"
+                  },
+                  "agent": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "platform_account": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(Z|\\+00:00)$"
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "approval"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "blocked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "blocked_reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resume_to": {
+            "enum": [
+              "proposed",
+              "approved",
+              "in_progress",
+              "submitted",
+              "in_review",
+              "changes_requested",
+              "accepted",
+              "released",
+              "blocked",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "blocked_reason": {
+            "type": "null"
+          },
+          "resume_to": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "released"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "release_sha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$",
+            "not": {
+              "const": "0000000000000000000000000000000000000000"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "release_sha": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
 }

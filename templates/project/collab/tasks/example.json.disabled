@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "demo-001",
+  "title": "Fictional welcome message",
+  "owner": {
+    "role": "implementer",
+    "agent": "Demo Implementer",
+    "platform_account": "demo-implementer"
+  },
+  "status": "proposed",
+  "base_sha": "1111111111111111111111111111111111111111",
+  "allowed_paths": [
+    "welcome.md"
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Approved welcome message",
+      "required": true
+    }
+  ],
+  "approval": null,
+  "history": [
+    {
+      "from": null,
+      "to": "proposed",
+      "actor": {
+        "role": "architect",
+        "agent": "Demo Architect",
+        "platform_account": "demo-architect"
+      },
+      "at": "2026-01-01T00:00:00Z",
+      "reason": "Synthetic example",
+      "sha": "1111111111111111111111111111111111111111"
+    }
+  ],
+  "blocked_reason": null,
+  "resume_to": null,
+  "spec_ref": {
+    "path": "SPEC.md",
+    "sha": "1111111111111111111111111111111111111111"
+  },
+  "branch": null,
+  "pr": null,
+  "next_actor": "human",
+  "release_sha": null,
+  "risk": "normal"
+}

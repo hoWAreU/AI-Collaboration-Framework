@@ -6,91 +6,95 @@
 
 **ACF · Your little AI dream team**
 
-![Version](https://img.shields.io/badge/ACF-v1.0.0-9b87f5?style=flat-square)
+![Version](https://img.shields.io/badge/ACF-v1.1.0-9b87f5?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-83c5be?style=flat-square)
 ![Workflow](https://img.shields.io/badge/Workflow-Human%20in%20the%20loop-ffb4a2?style=flat-square)
 
-[🚀 快速開始](#-五分鐘上手) · [🧭 工作流](docs/WORKFLOW.md) · [💬 指令小抄](docs/PROMPTS.md) · [📦 專案範本](templates/project/)
+[🚀 快速開始](#quickstart) · [🧭 工作流](docs/WORKFLOW.md) · [💬 指令小抄](docs/PROMPTS.md) · [📦 專案範本](templates/project/)
 
 </div>
 
 ---
 
-## 🌱 不必一個人指揮所有 AI
+## 認識你的 AI 小隊
 
-你只需要決定方向；AI 小隊各司其職，把規格、成果與審核留在 GitHub。少一點複製貼上，多一點真正的進度。
+> One shared workspace. Different strengths. Better teamwork.
 
-> **One shared workspace. Different strengths. Better teamwork.**
+| 夥伴（動物為暱稱） | 角色 | 專長 |
+|---|---|---|
+| 🧑‍🚀 You | Product Owner | 方向、核准、發布 |
+| 🦉 ChatGPT | Architect / Reviewer | 規格、獨立審核 |
+| 🐱 Muse | Implementer | 設計與實作 |
+| 🦊 Codex | Specialist | 複雜程式與測試 |
+| 🐝 Dot | Research Agent | 受限自主研究 |
+| 🐙 GitHub | Shared Workspace | 規格、任務、版本、證據 |
 
-## 🐾 認識你的 AI 小隊
+模型中立；名稱只是範例。角色分離不等於平台帳號已分離。
 
-| 夥伴 | 角色 | 專長 |
-| :--- | :--- | :--- |
-| 🧑‍🚀 **You** | Product Owner | 想法、方向、核准、發布 |
-| 🦉 **ChatGPT** | Architect / Reviewer | 規格、架構、獨立審核 |
-| 🐱 **Muse** | Implementer | UI、內容、功能實作 |
-| 🦊 **Codex** | Specialist | 複雜程式、除錯、測試 |
-| 🐝 **Dot** | Research Agent | 受限自主研究、來源查證 |
-| 🐙 **GitHub** | Shared Workspace | 共享規格、任務、版本、證據 |
-
-模型名稱只是預設範例，可換成任何具備相應能力的代理。實作者不能核准自己的成果。
-
-## 🧩 小隊如何一起工作？
+## 小隊如何一起工作？
 
 ```mermaid
 flowchart TD
- A["🧑‍🚀 人類：提出想法"] --> B["🦉 規格與計畫"]
+ A["🧑‍🚀 想法"] --> B["🦉 規格"]
  B --> C{"人類核准？"}
  C -->|否| B
- C -->|是| D["🐱 實作與提交"]
+ C -->|是| D["🐱 實作"]
  D --> E["🦉 獨立審核"]
- E -->|需修正| D
- E -->|技術瓶頸：重新授權| F["🦊 專業修復"]
+ E -->|退回| D
+ E -->|重新授權| F["🦊 技術分流"]
  F --> E
- E -->|通過| G["🧑‍🚀 最終驗收與發布"]
- G -. 選用：另行核准 .-> H["🐝 限期自主研究"]
+ E -->|通過| G["🧑‍🚀 人類驗收與發布"]
+ H["🐝 另行核准的限期研究"] -. 新任務提案 .-> A
 ```
 
-GitHub 是大家的共同筆記本，不是自動喚醒 AI 的魔法按鈕。V1.0 預設由人類觸發各角色。
+## 它不是什麼
 
-## 🚀 五分鐘上手
+ACF 不是跨平台 scheduler、不會自動喚醒代理，也不是 GitHub 權限控制。V1.1 提供結構化協議、驗證器及 CI 設定；分支保護、帳號、真實核准與排程仍需獨立設定和實測。預設人工觸發、自主研究關閉。
 
-1. 建立自己的專案（可以是私人 repository）。
-2. 固定 ACF commit，複製 [專案範本](templates/project/) 到專案根目錄。
-3. 填寫 SPEC、角色、授權及核准任務。
-4. 使用 [指令小抄](docs/PROMPTS.md) 讓代理直接讀取 GitHub。
-5. 提交成果、獨立審核、人類核准發布。
+<a id="quickstart"></a>
 
-## 💬 不再當 AI 之間的傳話筒
+## 快速開始
 
-> 🧑‍🚀「請依 ACF 建立正式規格。」
->
-> 🐱「請讀取 GitHub 已核准的任務並實作。」
->
-> 🦉「Muse 完成了，請直接審核指定成果。」
+前置條件：Git、Python 3.11+、專案 repository，以及每個代理經實測的 GitHub 讀寫權限。建立分支保護及人類審核規則後才進行正式試點。
 
-## 📚 小隊工具箱
+```bash
+git clone https://github.com/hoWAreU/AI-Collaboration-Framework.git acf
+cd acf
+git fetch --tags
+# 發布後使用標籤；發布前請改用已審核的完整 commit SHA
+git checkout --detach v1.1.0
+git rev-parse HEAD
+```
+
+將最後輸出的 40 字元 SHA 寫入專案 `collab/config.json` 的 framework_commit。不要用浮動 main 或全零佔位符。若回滾 v1.0.0，舊格式必須使用對應驗證器。尚未建立的 tag 不可假定存在。
+
+1. 合併 [專案範本](templates/project/) 至自己的專案（不要覆寫現有契約）。
+2. 填寫 SPEC、config 及角色帳號，另行核准真實任務。
+3. 安裝釘版依賴並執行驗證：
+   `python -m pip install -r requirements.txt`；`python scripts/validate_project.py /path/to/project --status`。
+4. 在已定位 repository 的對話中，只給代理 task_id，讓它自行讀取紀錄。
+5. 依 [發布清單](docs/RELEASE.md) 交由獨立審核者與人類驗收。
+
+## 小隊工具箱
 
 | 文件 | 用途 |
 |---|---|
-| [📜 AGENTS.md](AGENTS.md) | 所有角色的共同契約 |
-| [🧭 Workflow](docs/WORKFLOW.md) | 任務、交接與狀態 |
-| [🔍 Review](docs/REVIEW.md) | 驗收及 Codex 分流 |
-| [🔐 Security](docs/SECURITY.md) | 權限、公開與私人界線 |
-| [🐝 Autonomy](docs/AUTONOMY.md) | 受限自主研究 |
-| [💬 Prompts](docs/PROMPTS.md) | 可複製指令 |
-| [🧱 Schemas](schemas/) | 機器可讀 JSON Schema |
-| [🎒 Templates](templates/project/) | 新專案起點 |
-| [🧪 Examples](examples/) | 虛構案例 |
-| [✅ Validation](docs/VALIDATION.md) | 驗證方式與限制 |
+| [📜 AGENTS](AGENTS.md) | 共同契約 |
+| [🧭 Workflow](docs/WORKFLOW.md) | 狀態、交接、STATUS |
+| [🔍 Review](docs/REVIEW.md) | 驗收、技術分流 |
+| [🔐 Security](docs/SECURITY.md) | 權限及保護路徑 |
+| [🐝 Autonomy](docs/AUTONOMY.md) | 自主研究（預設關閉） |
+| [💬 Prompts](docs/PROMPTS.md) | 指令小抄 |
+| [🧱 Schemas](schemas/) | Schema 2.0.0 |
+| [🎒 Templates](templates/project/) | 初始化 |
+| [🧪 E2E example](docs/EXAMPLE.md) | 虛構完整紀錄鏈 |
+| [✅ Validation](docs/VALIDATION.md) | 驗證與測試 |
+| [📦 Migration](docs/MIGRATION.md) | V1.0 → V1.1 |
+| [🚀 Release](docs/RELEASE.md) | 人類發布清單 |
 
-## 🔒 小隊約定
+## English summary
 
-公開的是框架，不是私人專案資料。權限最小化、證據可追溯、人類掌握發布，自主排程預設關閉。
-
-## 🌍 English
-
-ACF is a model-neutral, human-governed collaboration protocol for planning, implementation, independent review and bounded research. Use a pinned framework revision, scoped tasks and GitHub handoffs. Automation and access must be separately verified; this framework does not automatically orchestrate external agents.
+ACF is a model-neutral, human-governed protocol with versioned records, validation and bounded research. Pin a verified commit; use separate accounts and protected branches. Local validation does not authenticate claims or orchestrate external agents. Documentation uses Traditional Chinese with English technical identifiers and a short English summary here.
 
 <div align="center">
 

@@ -1,12 +1,28 @@
 {
+  "schema_version": "2.0.0",
   "framework_commit": "0000000000000000000000000000000000000000",
+  "repository": "https://github.com/example/synthetic-project",
   "roles": {
-    "human": "Product Owner",
-    "architect": "ChatGPT",
-    "implementer": "Muse",
-    "reviewer": "ChatGPT (independent of implementation)",
-    "specialist": "Codex",
-    "researcher": "Dot"
+    "human": {
+      "role": "human",
+      "agent": "Demo Owner",
+      "platform_account": "demo-owner"
+    },
+    "architect": {
+      "role": "architect",
+      "agent": "Demo Architect",
+      "platform_account": "demo-architect"
+    },
+    "implementer": {
+      "role": "implementer",
+      "agent": "Demo Implementer",
+      "platform_account": "demo-implementer"
+    },
+    "reviewer": {
+      "role": "reviewer",
+      "agent": "Demo Reviewer",
+      "platform_account": "demo-reviewer"
+    }
   },
   "autonomy_enabled": false
 }

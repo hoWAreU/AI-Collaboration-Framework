@@ -1,0 +1,22 @@
+{
+  "schema_version": "2.0.0",
+  "policy_id": "demo-policy",
+  "policy_version": 1,
+  "enabled": false,
+  "approval": null,
+  "starts_at": "2026-01-01T00:00:00Z",
+  "ends_at": "2026-01-02T00:00:00Z",
+  "max_runs": 2,
+  "max_minutes_per_run": 10,
+  "max_sources_per_run": 3,
+  "max_writes_per_run": 0,
+  "allowed_tasks": [],
+  "allowed_paths": [],
+  "allowed_source_hosts": [
+    "example.org"
+  ],
+  "read_only": true,
+  "report_channel": "Fictional chat",
+  "max_total_cost_microunits": 0,
+  "max_total_tokens": 0
+}

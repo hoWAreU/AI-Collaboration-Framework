@@ -1,10 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ACF autonomy policy",
+  "$id": "https://github.com/hoWAreU/AI-Collaboration-Framework/schemas/2.0.0/policy.schema.json",
+  "title": "ACF policy",
   "type": "object",
   "required": [
+    "schema_version",
+    "policy_id",
+    "policy_version",
     "enabled",
-    "approval_ref",
+    "approval",
     "starts_at",
     "ends_at",
     "max_runs",
@@ -13,26 +17,85 @@
     "max_writes_per_run",
     "allowed_tasks",
     "allowed_paths",
+    "allowed_source_hosts",
     "read_only",
-    "report_channel"
+    "report_channel",
+    "max_total_cost_microunits",
+    "max_total_tokens"
   ],
   "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "policy_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "policy_version": {
+      "type": "integer",
+      "minimum": 1
+    },
     "enabled": {
       "type": "boolean"
     },
-    "approval_ref": {
-      "type": [
-        "string",
-        "null"
+    "approval": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "by",
+            "at",
+            "reference"
+          ],
+          "properties": {
+            "by": {
+              "type": "object",
+              "required": [
+                "role",
+                "agent",
+                "platform_account"
+              ],
+              "properties": {
+                "role": {
+                  "const": "human"
+                },
+                "agent": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "platform_account": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "(Z|\\+00:00)$"
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "starts_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "pattern": "(Z|\\+00:00)$"
     },
     "ends_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "pattern": "(Z|\\+00:00)$"
     },
     "max_runs": {
       "type": "integer",
@@ -54,11 +117,19 @@
       "type": "array",
       "items": {
         "type": "string",
-        "minLength": 1
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
       },
       "uniqueItems": true
     },
     "allowed_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "allowed_source_hosts": {
       "type": "array",
       "items": {
         "type": "string",
@@ -72,7 +143,91 @@
     "report_channel": {
       "type": "string",
       "minLength": 1
+    },
+    "max_total_cost_microunits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_total_tokens": {
+      "type": "integer",
+      "minimum": 0
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "enabled": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approval": {
+            "type": "object",
+            "required": [
+              "by",
+              "at",
+              "reference"
+            ],
+            "properties": {
+              "by": {
+                "type": "object",
+                "required": [
+                  "role",
+                  "agent",
+                  "platform_account"
+                ],
+                "properties": {
+                  "role": {
+                    "const": "human"
+                  },
+                  "agent": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "platform_account": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(Z|\\+00:00)$"
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "read_only": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "max_writes_per_run": {
+            "const": 0
+          },
+          "allowed_paths": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
 }

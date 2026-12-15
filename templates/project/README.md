@@ -1,2 +1,2 @@
-# Initialize your project
-Copy the contents of this directory to a new project root (merge existing README/AGENTS/SPEC rather than overwrite). Copy or reference the pinned ACF schemas. Replace the all-zero placeholder with the actual verified ACF commit and rename collab/config.example.json to collab/config.json. Confirm roles, permissions, branch strategy and public/private boundary. Add a human-approved task before implementation. Keep records in collab/tasks, collab/handoffs, reviews; no autonomous schedule by default.
+# 初始化專案 / Initialize
+合併本目錄到專案根目錄，勿覆寫既有契約。依 ACF README 固定真實 commit，將 config.example.json 改為 collab/config.json 並填入 repository、實際角色帳號。全零 SHA 故意不能通過驗證。.json.disabled 是虛構範本；複製改名、填真實資料後才納入驗證。停用 policy 保持 enabled=false。設定 CODEOWNERS、branch protection、CI；執行能力矩陣測試。自主排程預設關閉。

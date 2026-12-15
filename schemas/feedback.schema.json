@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hoWAreU/AI-Collaboration-Framework/schemas/2.0.0/feedback.schema.json",
+  "title": "ACF feedback",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "feedback_id",
+    "task_id",
+    "revision",
+    "result_sha",
+    "actor",
+    "created_at",
+    "disposition",
+    "message"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "feedback_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "result_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$",
+      "not": {
+        "const": "0000000000000000000000000000000000000000"
+      }
+    },
+    "actor": {
+      "type": "object",
+      "required": [
+        "role",
+        "agent",
+        "platform_account"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "human",
+            "architect",
+            "implementer",
+            "reviewer",
+            "specialist",
+            "researcher"
+          ]
+        },
+        "agent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform_account": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|\\+00:00)$"
+    },
+    "disposition": {
+      "enum": [
+        "accepted",
+        "changes_requested",
+        "blocked",
+        "note"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

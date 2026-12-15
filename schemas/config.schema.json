@@ -1,51 +1,76 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ACF project config",
+  "$id": "https://github.com/hoWAreU/AI-Collaboration-Framework/schemas/2.0.0/config.schema.json",
+  "title": "ACF config",
   "type": "object",
   "required": [
+    "schema_version",
     "framework_commit",
+    "repository",
     "roles",
     "autonomy_enabled"
   ],
   "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
     "framework_commit": {
       "type": "string",
-      "pattern": "^[a-f0-9]{40}$"
+      "pattern": "^[a-f0-9]{40}$",
+      "not": {
+        "const": "0000000000000000000000000000000000000000"
+      }
+    },
+    "repository": {
+      "type": "string",
+      "format": "uri"
     },
     "roles": {
       "type": "object",
-      "additionalProperties": false,
       "required": [
         "human",
         "architect",
         "implementer",
         "reviewer"
       ],
-      "properties": {
-        "human": {
-          "type": "string",
-          "minLength": 1
+      "propertyNames": {
+        "enum": [
+          "human",
+          "architect",
+          "implementer",
+          "reviewer",
+          "specialist",
+          "researcher"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "role",
+          "agent",
+          "platform_account"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "human",
+              "architect",
+              "implementer",
+              "reviewer",
+              "specialist",
+              "researcher"
+            ]
+          },
+          "agent": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platform_account": {
+            "type": "string",
+            "minLength": 1
+          }
         },
-        "architect": {
-          "type": "string",
-          "minLength": 1
-        },
-        "implementer": {
-          "type": "string",
-          "minLength": 1
-        },
-        "reviewer": {
-          "type": "string",
-          "minLength": 1
-        },
-        "specialist": {
-          "type": "string",
-          "minLength": 1
-        },
-        "researcher": {
-          "type": "string",
-          "minLength": 1
-        }
+        "additionalProperties": false
       }
     },
     "autonomy_enabled": {

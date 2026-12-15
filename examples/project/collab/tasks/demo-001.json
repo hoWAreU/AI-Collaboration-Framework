@@ -1,0 +1,128 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "demo-001",
+  "title": "Fictional welcome message",
+  "owner": {
+    "role": "implementer",
+    "agent": "Demo Implementer",
+    "platform_account": "demo-implementer"
+  },
+  "status": "released",
+  "base_sha": "1111111111111111111111111111111111111111",
+  "allowed_paths": [
+    "welcome.md"
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Approved welcome message",
+      "required": true
+    }
+  ],
+  "approval": {
+    "by": {
+      "role": "human",
+      "agent": "Demo Owner",
+      "platform_account": "demo-owner"
+    },
+    "at": "2026-01-01T00:01:00Z",
+    "reference": "FICTIONAL-APPROVAL-001"
+  },
+  "history": [
+    {
+      "from": null,
+      "to": "proposed",
+      "actor": {
+        "role": "architect",
+        "agent": "Demo Architect",
+        "platform_account": "demo-architect"
+      },
+      "at": "2026-01-01T00:00:00Z",
+      "reason": "Synthetic example",
+      "sha": "1111111111111111111111111111111111111111"
+    },
+    {
+      "from": "proposed",
+      "to": "approved",
+      "actor": {
+        "role": "human",
+        "agent": "Demo Owner",
+        "platform_account": "demo-owner"
+      },
+      "at": "2026-01-01T00:01:00Z",
+      "reason": "Synthetic example",
+      "sha": "1111111111111111111111111111111111111111"
+    },
+    {
+      "from": "approved",
+      "to": "in_progress",
+      "actor": {
+        "role": "implementer",
+        "agent": "Demo Implementer",
+        "platform_account": "demo-implementer"
+      },
+      "at": "2026-01-01T00:02:00Z",
+      "reason": "Synthetic example",
+      "sha": "1111111111111111111111111111111111111111"
+    },
+    {
+      "from": "in_progress",
+      "to": "submitted",
+      "actor": {
+        "role": "implementer",
+        "agent": "Demo Implementer",
+        "platform_account": "demo-implementer"
+      },
+      "at": "2026-01-01T00:03:00Z",
+      "reason": "Synthetic example",
+      "sha": "2222222222222222222222222222222222222222"
+    },
+    {
+      "from": "submitted",
+      "to": "in_review",
+      "actor": {
+        "role": "reviewer",
+        "agent": "Demo Reviewer",
+        "platform_account": "demo-reviewer"
+      },
+      "at": "2026-01-01T00:04:00Z",
+      "reason": "Synthetic example",
+      "sha": "2222222222222222222222222222222222222222"
+    },
+    {
+      "from": "in_review",
+      "to": "accepted",
+      "actor": {
+        "role": "reviewer",
+        "agent": "Demo Reviewer",
+        "platform_account": "demo-reviewer"
+      },
+      "at": "2026-01-01T00:05:00Z",
+      "reason": "Synthetic example",
+      "sha": "2222222222222222222222222222222222222222"
+    },
+    {
+      "from": "accepted",
+      "to": "released",
+      "actor": {
+        "role": "human",
+        "agent": "Demo Owner",
+        "platform_account": "demo-owner"
+      },
+      "at": "2026-01-01T00:06:00Z",
+      "reason": "Synthetic example",
+      "sha": "3333333333333333333333333333333333333333"
+    }
+  ],
+  "blocked_reason": null,
+  "resume_to": null,
+  "spec_ref": {
+    "path": "SPEC.md",
+    "sha": "1111111111111111111111111111111111111111"
+  },
+  "branch": "demo/welcome",
+  "pr": "https://github.com/example/synthetic-project/pull/1",
+  "next_actor": null,
+  "release_sha": "3333333333333333333333333333333333333333",
+  "risk": "normal"
+}

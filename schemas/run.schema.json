@@ -1,9 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ACF research run",
+  "$id": "https://github.com/hoWAreU/AI-Collaboration-Framework/schemas/2.0.0/run.schema.json",
+  "title": "ACF run",
   "type": "object",
   "required": [
+    "schema_version",
     "run_id",
+    "policy_id",
+    "policy_version",
+    "task_id",
     "scheduled_at",
     "started_at",
     "finished_at",
@@ -12,28 +17,59 @@
     "sources",
     "written_paths",
     "human_intervention",
-    "capability"
+    "capability",
+    "idempotency_key",
+    "cost_microunits",
+    "tokens"
   ],
   "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
     "run_id": {
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
     },
+    "policy_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "policy_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "scheduled_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "pattern": "(Z|\\+00:00)$"
     },
     "started_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "pattern": "(Z|\\+00:00)$"
     },
     "finished_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "pattern": "(Z|\\+00:00)$"
     },
     "input_sha": {
       "type": "string",
-      "pattern": "^[a-f0-9]{40}$"
+      "pattern": "^[a-f0-9]{40}$",
+      "not": {
+        "const": "0000000000000000000000000000000000000000"
+      }
     },
     "outcome": {
       "enum": [
@@ -51,7 +87,10 @@
         "required": [
           "url",
           "retrieved_at",
-          "claim"
+          "claim",
+          "published_at",
+          "event_at",
+          "source_timezone"
         ],
         "properties": {
           "url": {
@@ -60,15 +99,43 @@
           },
           "retrieved_at": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "(Z|\\+00:00)$"
           },
           "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "event_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_timezone": {
             "type": "string",
             "minLength": 1
           }
         },
         "additionalProperties": false
-      }
+      },
+      "uniqueItems": true
     },
     "written_paths": {
       "type": "array",
@@ -87,6 +154,18 @@
         "FAIL",
         "NOT_TESTED"
       ]
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cost_microunits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokens": {
+      "type": "integer",
+      "minimum": 0
     }
   },
   "additionalProperties": false
