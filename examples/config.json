@@ -1,0 +1,28 @@
+{
+  "schema_version": "2.0.0",
+  "framework_commit": "1111111111111111111111111111111111111111",
+  "repository": "https://github.com/example/synthetic-project",
+  "roles": {
+    "human": {
+      "role": "human",
+      "agent": "Demo Owner",
+      "platform_account": "demo-owner"
+    },
+    "architect": {
+      "role": "architect",
+      "agent": "Demo Architect",
+      "platform_account": "demo-architect"
+    },
+    "implementer": {
+      "role": "implementer",
+      "agent": "Demo Implementer",
+      "platform_account": "demo-implementer"
+    },
+    "reviewer": {
+      "role": "reviewer",
+      "agent": "Demo Reviewer",
+      "platform_account": "demo-reviewer"
+    }
+  },
+  "autonomy_enabled": false
+}

@@ -1,0 +1,7 @@
+# Replace HUMAN_OWNER with an actual human GitHub username with write permission.
+# Rename to CODEOWNERS, then enable required code-owner review.
+/collab/ @HUMAN_OWNER
+/reviews/ @HUMAN_OWNER
+/AGENTS.md @HUMAN_OWNER
+/schemas/ @HUMAN_OWNER
+/.github/ @HUMAN_OWNER

@@ -1,2 +1,2 @@
 # Project agent contract
-Read SPEC.md and collab/config.json, then the ACF AGENTS.md at the pinned commit. ACF source: https://github.com/hoWAreU/AI-Collaboration-Framework . No writes until human-approved task and allowed paths are confirmed. Follow the review and security contract. Autonomy is disabled by default.
+讀 SPEC.md、collab/config.json 和固定 ACF commit 的 AGENTS.md。沒有真實核准及 scope 不實作。治理路徑經人類審核 PR；不可直接寫 main。自主排程預設關閉。ACF: https://github.com/hoWAreU/AI-Collaboration-Framework

@@ -1,12 +1,19 @@
 {
-  "run_id": "fictional-run",
-  "scheduled_at": "2026-01-01T01:00:00Z",
-  "started_at": "2026-01-01T01:00:00Z",
-  "finished_at": "2026-01-01T01:01:00Z",
+  "schema_version": "2.0.0",
+  "run_id": "demo-run",
+  "policy_id": "demo-policy",
+  "policy_version": 1,
+  "task_id": null,
+  "scheduled_at": "2026-01-01T00:10:00Z",
+  "started_at": "2026-01-01T00:11:00Z",
+  "finished_at": "2026-01-01T00:12:00Z",
   "input_sha": "1111111111111111111111111111111111111111",
   "outcome": "no_new_task",
   "sources": [],
   "written_paths": [],
   "human_intervention": false,
-  "capability": "NOT_TESTED"
+  "capability": "NOT_TESTED",
+  "idempotency_key": "synthetic-001",
+  "cost_microunits": 0,
+  "tokens": 0
 }
