@@ -1,0 +1,12 @@
+{
+  "framework_commit": "0000000000000000000000000000000000000000",
+  "roles": {
+    "human": "Product Owner",
+    "architect": "ChatGPT",
+    "implementer": "Muse",
+    "reviewer": "ChatGPT (independent of implementation)",
+    "specialist": "Codex",
+    "researcher": "Dot"
+  },
+  "autonomy_enabled": false
+}

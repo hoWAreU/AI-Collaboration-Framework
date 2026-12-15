@@ -1,0 +1,18 @@
+{
+  "task_id": "demo-001",
+  "title": "Add a fictional welcome message",
+  "owner": "implementer",
+  "status": "accepted",
+  "base_sha": "1111111111111111111111111111111111111111",
+  "allowed_paths": [
+    "welcome.md"
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Welcome message exists and matches approved text",
+      "required": true
+    }
+  ],
+  "approval_ref": "FICTIONAL-APPROVAL-001"
+}

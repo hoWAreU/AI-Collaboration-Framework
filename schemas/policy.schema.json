@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACF autonomy policy",
+  "type": "object",
+  "required": [
+    "enabled",
+    "approval_ref",
+    "starts_at",
+    "ends_at",
+    "max_runs",
+    "max_minutes_per_run",
+    "max_sources_per_run",
+    "max_writes_per_run",
+    "allowed_tasks",
+    "allowed_paths",
+    "read_only",
+    "report_channel"
+  ],
+  "properties": {
+    "enabled": {
+      "type": "boolean"
+    },
+    "approval_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "starts_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ends_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "max_runs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_minutes_per_run": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_sources_per_run": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_writes_per_run": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "allowed_tasks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "allowed_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "read_only": {
+      "type": "boolean"
+    },
+    "report_channel": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

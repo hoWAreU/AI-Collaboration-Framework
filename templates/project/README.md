@@ -1,0 +1,2 @@
+# Initialize your project
+Copy the contents of this directory to a new project root (merge existing README/AGENTS/SPEC rather than overwrite). Copy or reference the pinned ACF schemas. Replace the all-zero placeholder with the actual verified ACF commit and rename collab/config.example.json to collab/config.json. Confirm roles, permissions, branch strategy and public/private boundary. Add a human-approved task before implementation. Keep records in collab/tasks, collab/handoffs, reviews; no autonomous schedule by default.

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACF research run",
+  "type": "object",
+  "required": [
+    "run_id",
+    "scheduled_at",
+    "started_at",
+    "finished_at",
+    "input_sha",
+    "outcome",
+    "sources",
+    "written_paths",
+    "human_intervention",
+    "capability"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "scheduled_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "input_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "outcome": {
+      "enum": [
+        "completed",
+        "no_new_task",
+        "blocked",
+        "evidence_insufficient",
+        "expired"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "url",
+          "retrieved_at",
+          "claim"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "written_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "human_intervention": {
+      "type": "boolean"
+    },
+    "capability": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "NOT_TESTED"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

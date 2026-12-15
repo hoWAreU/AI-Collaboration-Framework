@@ -1,0 +1,14 @@
+{
+  "enabled": false,
+  "approval_ref": null,
+  "starts_at": "2026-01-01T00:00:00Z",
+  "ends_at": "2026-01-02T00:00:00Z",
+  "max_runs": 2,
+  "max_minutes_per_run": 10,
+  "max_sources_per_run": 3,
+  "max_writes_per_run": 0,
+  "allowed_tasks": [],
+  "allowed_paths": [],
+  "read_only": true,
+  "report_channel": "Human chat (fictional)"
+}

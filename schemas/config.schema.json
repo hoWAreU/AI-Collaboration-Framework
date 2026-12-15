@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACF project config",
+  "type": "object",
+  "required": [
+    "framework_commit",
+    "roles",
+    "autonomy_enabled"
+  ],
+  "properties": {
+    "framework_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "human",
+        "architect",
+        "implementer",
+        "reviewer"
+      ],
+      "properties": {
+        "human": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architect": {
+          "type": "string",
+          "minLength": 1
+        },
+        "implementer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "specialist": {
+          "type": "string",
+          "minLength": 1
+        },
+        "researcher": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "autonomy_enabled": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

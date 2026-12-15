@@ -1,0 +1,19 @@
+{
+  "task_id": "demo-001",
+  "revision": 1,
+  "actor": "Demo implementer",
+  "base_sha": "1111111111111111111111111111111111111111",
+  "result_sha": "2222222222222222222222222222222222222222",
+  "changed_paths": [
+    "welcome.md"
+  ],
+  "checks": [
+    {
+      "criterion_id": "AC-1",
+      "result": "PASS",
+      "evidence": "Synthetic example only"
+    }
+  ],
+  "limitations": [],
+  "created_at": "2026-01-01T00:00:00Z"
+}
