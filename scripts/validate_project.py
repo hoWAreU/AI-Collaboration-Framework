@@ -61,7 +61,7 @@ def path_ok(path, directory=False):
     require(isinstance(path, str) and bool(path) and path == path.strip(), "empty/invalid path")
     require(not re.search(r'[\\:*?\[\]\x00-\x1f]', path) and not path.startswith("/"), f"unsafe path: {path}")
     require(directory or not path.endswith("/"), f"expected file path: {path}")
-    pieces = path.rstrip("/").split("/")
+    pieces = (path[:-1] if path.endswith("/") else path).split("/")
     require(all(p not in ("", ".", "..") for p in pieces), f"unsafe path: {path}")
     return path
 
@@ -183,7 +183,7 @@ def validate_project(project, as_of=None):
         hs = sorted((h for (t,_),h in handoffs.items() if t == tid), key=lambda h:h["revision"])
         require([h["revision"] for h in hs] == list(range(1,len(hs)+1)), "nonconsecutive revisions")
         for h in hs:
-            require(h["base_sha"] == task["base_sha"] and same_actor(h["actor"],task["owner"]), "handoff base/actor mismatch")
+            require(h["base_sha"] == task["base_sha"] and h["actor"]["role"] == task["owner"]["role"] and same_actor(h["actor"],task["owner"]), "handoff base/actor mismatch")
             scope(task["allowed_paths"], h["changed_paths"])
             verify_checks(h,set(ids),{c["id"] for c in task["acceptance"] if c["required"]},False)
             r = reviews.get((tid,h["revision"]))
@@ -194,16 +194,32 @@ def validate_project(project, as_of=None):
                     require(not same_actor(r["reviewer"],config["roles"]["architect"]), "high-risk architect review")
                 require(when(r["created_at"]) >= when(h["created_at"]), "review before handoff")
                 verify_checks(r,set(ids),{c["id"] for c in task["acceptance"] if c["required"]},True)
+        submitted_events = [e for e in task["history"] if e["to"]=="submitted" and e["from"]!="blocked"]
+        require(len(submitted_events)==len(hs), "submission history/revision count mismatch")
+        # Every revision must have a matching history submission, not only the latest.
+        revision = 0
+        for event in task["history"]:
+            if event["from"] == "blocked":
+                continue  # resume is not a second submission or review decision
+            if event["to"]=="submitted":
+                revision += 1
+                h=hs[revision-1]
+                require(event["sha"]==h["result_sha"] and same_actor(event["actor"],h["actor"]), "submitted SHA/actor mismatch")
+                require(when(h["created_at"]) >= when(event["at"]), "handoff before submission")
+            elif event["to"] in ("accepted","changes_requested"):
+                r=reviews.get((tid,revision))
+                require(r is not None and r["decision"]==event["to"] and r["result_sha"]==event["sha"] and same_actor(r["reviewer"],event["actor"]), "review history mismatch")
+                require(when(r["created_at"]) <= when(event["at"]), "review after decision")
         if task["status"] in ("submitted","in_review","changes_requested","accepted","released"):
             require(bool(hs), "missing handoff")
             latest = hs[-1]
-            submitted = [e for e in task["history"] if e["to"]=="submitted"]
+            submitted = submitted_events
             require(submitted and submitted[-1]["sha"] == latest["result_sha"], "submitted SHA mismatch")
             if task["status"] in ("changes_requested","accepted","released"):
                 r = reviews.get((tid,latest["revision"]))
                 expected = "changes_requested" if task["status"]=="changes_requested" else "accepted"
                 require(r is not None and r["decision"] == expected, "latest review decision missing")
-                transitions = [e for e in task["history"] if e["to"]==expected]
+                transitions = [e for e in task["history"] if e["to"]==expected and e["from"]!="blocked"]
                 require(transitions and transitions[-1]["sha"]==latest["result_sha"] and same_actor(transitions[-1]["actor"],r["reviewer"]), "review history mismatch")
     require(all(t in tasks for t,_ in handoffs), "orphan handoff")
     require(set(reviews) <= set(handoffs), "orphan review")
@@ -221,7 +237,7 @@ def validate_project(project, as_of=None):
             latest_policies[pid] = p
     if config["autonomy_enabled"]:
         require(any(p["enabled"] and when(p["starts_at"]) <= as_of < when(p["ends_at"]) for p in latest_policies.values()), "autonomy without valid policy")
-    keys, groups = set(), defaultdict(list)
+    keys, groups, policy_groups = set(), defaultdict(list), defaultdict(list)
     for run in runs.values():
         k=(run["policy_id"],run["policy_version"])
         p=policies.get(k)
@@ -244,6 +260,7 @@ def validate_project(project, as_of=None):
         require(dedup not in keys, "duplicate idempotency key")
         keys.add(dedup)
         groups[k].append(run)
+        policy_groups[run["policy_id"]].append(run)
     for k, rs in groups.items():
         p=policies[k]
         require(len(rs)<=p["max_runs"], "run count quota")
@@ -251,6 +268,9 @@ def validate_project(project, as_of=None):
         require(sum(r["tokens"] for r in rs)<=p["max_total_tokens"], "token quota")
         rs.sort(key=lambda r:when(r["started_at"]))
         require(all(when(a["finished_at"])<=when(b["started_at"]) for a,b in zip(rs,rs[1:])), "overlapping runs")
+    for rs in policy_groups.values():
+        rs.sort(key=lambda r:when(r["started_at"]))
+        require(all(when(a["finished_at"])<=when(b["started_at"]) for a,b in zip(rs,rs[1:])), "overlapping policy versions")
     return tasks
 
 def main():

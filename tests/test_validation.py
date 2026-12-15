@@ -64,7 +64,7 @@ class TestValidation(unittest.TestCase):
     def test_empty(self): self.reject(TASK,lambda x:x.update(allowed_paths=[""]),"allowed_paths")
     def test_outside_scope(self): self.reject(HAND,lambda x:x.update(changed_paths=["else.md"]),"out of scope")
     def test_protected_changed(self): self.reject(HAND,lambda x:x.update(changed_paths=[".github/x"]),"protected changed")
-    def test_orphan_handoff(self): self.reject(HAND,lambda x:x.update(task_id="wrong"),"missing handoff|orphan")
+    def test_orphan_handoff(self): self.reject(HAND,lambda x:x.update(task_id="wrong"),"missing handoff|orphan|submission history")
     def test_revision(self): self.reject(HAND,lambda x:x.update(revision=2),"nonconsecutive")
     def test_base(self): self.reject(HAND,lambda x:x.update(base_sha="9"*40),"handoff base")
     def test_result(self): self.reject(REV,lambda x:x.update(result_sha="9"*40),"review SHA")
@@ -106,5 +106,51 @@ class TestValidation(unittest.TestCase):
     def test_run_writes(self): self.active_run();self.reject(RUN,lambda x:x.update(written_paths=["x"]),"source/write quota")
     def test_run_sources(self):
         self.active_run();self.reject(RUN,lambda x:x.update(sources=[{"url":"https://unapproved.invalid/x","retrieved_at":x["started_at"],"claim":"fictional","published_at":None,"event_at":None,"source_timezone":"unknown"}]),"source host")
+
+
+    def test_protected_full_task(self): self.reject(TASK,lambda x:x.update(allowed_paths=["collab/"]),"protected path")
+    def test_empty_path_segment(self): self.reject(TASK,lambda x:x.update(allowed_paths=["src//"]),"unsafe path")
+    def test_handoff_wrong_role(self): self.reject(HAND,lambda x:x["actor"].update(role="reviewer"),"handoff base/actor")
+    def test_approval_actor(self): self.reject(TASK,lambda x:x["approval"]["by"].update(agent="Someone else",platform_account="other"),"approval mismatch")
+    def test_history_revision_count(self):
+        self.edit(TASK,lambda x:x["history"].__setitem__(slice(3,6),[
+            *x["history"][3:5],
+            {**x["history"][5],"to":"changes_requested"},
+            {**x["history"][2],"from":"changes_requested","at":x["history"][5]["at"]},
+            {**x["history"][3],"at":x["history"][5]["at"]},
+            {**x["history"][4],"at":x["history"][5]["at"]},
+            x["history"][5]
+        ]))
+        with self.assertRaisesRegex(Invalid,"submission history/revision count"):validate_project(self.root,ASOF)
+    def test_high_risk_architect(self):
+        self.edit(TASK,lambda x:x.update(risk="high"))
+        self.edit(CONFIG,lambda x:x["roles"]["architect"].update(agent=read(self.root/REV)["reviewer"]["agent"]))
+        with self.assertRaisesRegex(Invalid,"high-risk architect"):validate_project(self.root,ASOF)
+    def test_blocked_requires_reason(self):
+        t=read(self.root/TASK);t.update(status="blocked",release_sha=None,blocked_reason=None,resume_to="in_progress")
+        with self.assertRaisesRegex(Invalid,"blocked_reason"):schema_validate("task",t)
+    def test_blocked_resume(self):
+        def mutate(t):
+            h=t["history"]; t.update(status="in_progress",release_sha=None,branch=None,pr=None,next_actor="implementer")
+            t["history"]=h[:3]+[
+                {**h[2],"from":"in_progress","to":"blocked"},
+                {**h[2],"from":"blocked","to":"in_progress","actor":t["approval"]["by"]}
+            ]
+        self.edit(TASK,mutate)
+        for file in (HAND,REV,FEED):(self.root/file).unlink()
+        validate_project(self.root,ASOF)
+    def test_policy_source_limit(self):
+        self.active_run();self.edit(POL,lambda p:p.update(max_sources_per_run=1))
+        self.reject(RUN,lambda x:x.update(sources=[{"url":f"https://example.org/{i}","retrieved_at":x["started_at"],"claim":"fictional","published_at":None,"event_at":None,"source_timezone":"unknown"} for i in range(2)]),"source/write quota")
+    def test_run_token_limit(self): self.active_run();self.reject(RUN,lambda x:x.update(tokens=1),"token quota")
+    def test_run_duration_limit(self):
+        self.active_run()
+        self.reject(RUN,lambda x:x.update(finished_at="2026-01-01T00:22:00Z"),"time quota")
+    def test_cross_policy_version_overlap(self):
+        self.active_run();p=read(self.root/POL);p["policy_version"]=2
+        (self.root/"collab/policies/demo-policy-2.json").write_text(json.dumps(p))
+        r=read(self.root/RUN);r.update(run_id="second",policy_version=2,idempotency_key="second")
+        (self.root/"collab/runs/second.json").write_text(json.dumps(r))
+        with self.assertRaisesRegex(Invalid,"overlapping policy versions"):validate_project(self.root,ASOF)
 
 if __name__=="__main__":unittest.main()
