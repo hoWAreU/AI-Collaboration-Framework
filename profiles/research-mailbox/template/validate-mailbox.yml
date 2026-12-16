@@ -4,7 +4,7 @@
 name: Research mailbox validation
 on:
   push:
-    branches: [mailbox]
+    branches: [mailbox, 'mailbox/**']
 permissions:
   contents: read
 jobs:
