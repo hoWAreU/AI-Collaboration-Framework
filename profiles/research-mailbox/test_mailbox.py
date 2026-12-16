@@ -139,6 +139,10 @@ class Tests(unittest.TestCase):
         b,s=load_board(self.root)
         self.f["claim"]["created_at"]=reltime(timedelta(minutes=1))
         with self.assertRaisesRegex(MailboxError,"future"):proposed_path(self.root,self.f["claim"],b,s)
+    def test_existing_future_record_rejected(self):
+        self.f["claim"]["created_at"]=reltime(timedelta(minutes=1))
+        self.add("request","claim")
+        with self.assertRaisesRegex(MailboxError,"persisted record time"):load_board(self.root)
     def test_immutable_diff(self):
         g(self.root,"init","-b","mailbox")
         g(self.root,"config","user.name","Synthetic")

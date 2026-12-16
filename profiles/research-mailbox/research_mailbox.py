@@ -183,6 +183,7 @@ def load_board(root):
         for file in sorted(directory.iterdir()):
             require(file.name in FILES.values(), "unknown task record path")
             record = check_record(read_json(file))
+            require(timestamp(record["created_at"]) <= now_utc(), "persisted record time is in the future")
             require(record["task_id"] == directory.name and FILES[record["kind"]] == file.name, "record path mismatch")
             records[record["kind"]] = record
         board[directory.name] = validate_chain(records)
