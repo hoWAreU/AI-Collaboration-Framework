@@ -1,7 +1,10 @@
 name: Research mailbox profile tests
 on:
   push:
-    branches: [acf/research-mailbox]
+    branches: [main, acf/research-mailbox]
+    paths:
+      - 'profiles/research-mailbox/**'
+      - '.github/workflows/research-mailbox-profile.yml'
   pull_request:
     paths:
       - 'profiles/research-mailbox/**'
