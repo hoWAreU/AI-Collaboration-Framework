@@ -1,0 +1,28 @@
+# OPTIONAL: copy to a private project's .github/workflows only after approval.
+# Place research_mailbox.py at tools/research_mailbox.py on the protected
+# integration branch before creating the dedicated mailbox branch.
+name: Research mailbox validation
+on:
+  push:
+    branches: [mailbox]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate immutable record additions and scope
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            python3 tools/research_mailbox.py validate
+          else
+            python3 tools/research_mailbox.py validate --base "$BEFORE" --only-records
+          fi
+          python3 tools/research_mailbox.py status

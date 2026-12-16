@@ -1,0 +1,7 @@
+{
+  "schema_version": "acf-research-mailbox/0.1",
+  "task_id": "demo-001",
+  "kind": "claim",
+  "actor": "demo-researcher",
+  "created_at": "2026-01-01T00:01:00Z"
+}

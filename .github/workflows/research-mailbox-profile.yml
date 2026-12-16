@@ -1,0 +1,25 @@
+name: Research mailbox profile tests
+on:
+  push:
+    branches: [acf/research-mailbox]
+  pull_request:
+    paths:
+      - 'profiles/research-mailbox/**'
+      - '.github/workflows/research-mailbox-profile.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Standard library and real local Git regression
+        run: |
+          cd profiles/research-mailbox
+          python3 --version
+          python3 -m unittest -v test_mailbox.py
+          python3 research_mailbox.py --root example validate
+          python3 research_mailbox.py --root example status

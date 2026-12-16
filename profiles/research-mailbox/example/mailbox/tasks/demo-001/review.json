@@ -1,0 +1,10 @@
+{
+  "schema_version": "acf-research-mailbox/0.1",
+  "task_id": "demo-001",
+  "kind": "review",
+  "actor": "demo-human",
+  "created_at": "2026-01-01T00:15:00Z",
+  "decision": "accepted",
+  "result_sha256": "fe2fc2625a7a2e40feb12b06cf7d5828de969d2f234bfbab503182c25ac675e4",
+  "note": "Synthetic review fixture only, not a real human approval."
+}
