@@ -1,0 +1,15 @@
+{
+  "schema_version": "acf-research-mailbox/0.1",
+  "task_id": "demo-001",
+  "kind": "request",
+  "actor": "demo-human",
+  "created_at": "2026-01-01T00:00:00Z",
+  "assignee": "demo-researcher",
+  "approval_ref": "FICTIONAL-SAMPLE-NOT-ACTUAL-AUTHORIZATION",
+  "objective": "Demonstrate the mailbox format with synthetic data only.",
+  "criteria": [
+    "Demonstrate the result and human-review linkage."
+  ],
+  "basis_ref": "synthetic:demo",
+  "expires_at": "2026-01-01T01:00:00Z"
+}

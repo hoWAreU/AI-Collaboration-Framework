@@ -1,0 +1,23 @@
+{
+  "schema_version": "acf-research-mailbox/0.1",
+  "task_id": "demo-001",
+  "kind": "result",
+  "actor": "demo-researcher",
+  "created_at": "2026-01-01T00:10:00Z",
+  "outcome": "submitted",
+  "summary": "Fictional result. No real research was performed.",
+  "sources": [
+    {
+      "url": "https://example.invalid/demo",
+      "accessed_at": "2026-01-01T00:05:00Z",
+      "note": "Synthetic placeholder, never accessed."
+    }
+  ],
+  "facts": [
+    "Synthetic entry only."
+  ],
+  "inferences": [],
+  "uncertainties": [
+    "Not evidence for any real-world claim."
+  ]
+}
